@@ -593,6 +593,7 @@ func TestTemplateHelpShowsTemplateSubcommands(t *testing.T) {
 		"@@LINE_ITEM_DESCRIPTION@@",
 		"@@LINE_ITEM_UNIT_PRICE@@",
 		"@@LINE_ITEM_QUANTITY@@",
+		"@@LINE_ITEM_UNIT@@",
 		"@@LINE_ITEM_VAT_RATE@@",
 		"@@LINE_ITEM_LINE_TOTAL@@",
 		"@@LINE_ITEM_RULE@@",

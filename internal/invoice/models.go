@@ -110,6 +110,7 @@ type Position struct {
 	Description Text    `yaml:"description"`
 	UnitPrice   Decimal `yaml:"unit_price"`
 	Quantity    Decimal `yaml:"quantity"`
+	Unit        Text    `yaml:"unit"`
 	VATPercent  Rate    `yaml:"vat_percent"`
 }
 

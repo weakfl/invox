@@ -35,6 +35,7 @@ type LineItem struct {
 	Description    string
 	UnitPrice      *big.Rat
 	Quantity       *big.Rat
+	Unit           string
 	VATRatePercent *big.Rat
 	LineTotalCents int64
 }
@@ -133,6 +134,7 @@ func LoadContext(customersPath, issuerPath, invoicePath string) (*Context, error
 			Description:    string(position.Description),
 			UnitPrice:      position.UnitPrice.Rat(),
 			Quantity:       position.Quantity.Rat(),
+			Unit:           position.Unit.Trim(),
 			VATRatePercent: rate,
 		})
 	}

@@ -197,6 +197,59 @@ Support & 10,00 \euro & 10\% & 10,00 \euro\\
 	}
 }
 
+func TestRenderInvoiceRendersLineItemUnits(t *testing.T) {
+	t.Parallel()
+
+	h := isolatedHost(t)
+	customersPath, issuerPath, invoicePath, _, _, _ := writeContextFixtures(t)
+	source, err := os.ReadFile(invoicePath)
+	if err != nil {
+		t.Fatalf("ReadFile(invoicePath) returned error: %v", err)
+	}
+	mutated := strings.Replace(string(source), "    quantity: 2\n", "    quantity: 2\n    unit: \" h \"\n", 1)
+	if err := os.WriteFile(invoicePath, []byte(mutated), 0o644); err != nil {
+		t.Fatalf("WriteFile(invoicePath) returned error: %v", err)
+	}
+
+	ctx, err := LoadContext(customersPath, issuerPath, invoicePath)
+	if err != nil {
+		t.Fatalf("LoadContext returned error: %v", err)
+	}
+
+	templatePath := filepath.Join(t.TempDir(), "template.tex")
+	if err := os.WriteFile(templatePath, []byte(strings.TrimSpace(`
+Custom:
+@@LINE_ITEMS_BEGIN@@
+@@LINE_ITEM_NAME@@ & [@@LINE_ITEM_QUANTITY@@|@@LINE_ITEM_UNIT@@]\\
+@@LINE_ITEMS_END@@
+Rows:
+@@LINE_ITEMS_ROWS@@
+`)+"\n"), 0o644); err != nil {
+		t.Fatalf("WriteFile(templatePath) returned error: %v", err)
+	}
+
+	outputPath := filepath.Join(t.TempDir(), "invoice.tex")
+	if err := h.RenderInvoice(templatePath, outputPath, ctx); err != nil {
+		t.Fatalf("RenderInvoice returned error: %v", err)
+	}
+
+	rendered, err := os.ReadFile(outputPath)
+	if err != nil {
+		t.Fatalf("ReadFile(outputPath) returned error: %v", err)
+	}
+	text := string(rendered)
+	for _, want := range []string{
+		`Development & [2|h]\\`,
+		`Support & [1|]\\`,
+		`Development & Sprint work & 100,00 \euro & 2 h & 200,00 \euro\\`,
+		`Support & QA & 10,00 \euro & 1 & 10,00 \euro\\`,
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("rendered output %q does not contain %q", text, want)
+		}
+	}
+}
+
 func TestRenderInvoiceCustomLineItemBlockDoesNotLeaveBlankLineBeforeFollowingContent(t *testing.T) {
 	t.Parallel()
 
@@ -445,25 +498,31 @@ func TestRenderInvoiceRejectsUnmatchedLineItemBlockPlaceholders(t *testing.T) {
 func TestRenderInvoiceRejectsLineItemPlaceholdersOutsideCustomBlock(t *testing.T) {
 	t.Parallel()
 
-	h := isolatedHost(t)
-	customersPath, issuerPath, invoicePath, _, _, _ := writeContextFixtures(t)
-	ctx, err := LoadContext(customersPath, issuerPath, invoicePath)
-	if err != nil {
-		t.Fatalf("LoadContext returned error: %v", err)
-	}
+	for _, placeholder := range []string{"@@LINE_ITEM_NAME@@", "@@LINE_ITEM_UNIT@@"} {
+		t.Run(placeholder, func(t *testing.T) {
+			t.Parallel()
 
-	templatePath := filepath.Join(t.TempDir(), "template.tex")
-	if err := os.WriteFile(templatePath, []byte("@@LINE_ITEM_NAME@@\n"), 0o644); err != nil {
-		t.Fatalf("WriteFile(templatePath) returned error: %v", err)
-	}
+			h := isolatedHost(t)
+			customersPath, issuerPath, invoicePath, _, _, _ := writeContextFixtures(t)
+			ctx, err := LoadContext(customersPath, issuerPath, invoicePath)
+			if err != nil {
+				t.Fatalf("LoadContext returned error: %v", err)
+			}
 
-	outputPath := filepath.Join(t.TempDir(), "invoice.tex")
-	err = h.RenderInvoice(templatePath, outputPath, ctx)
-	if err == nil {
-		t.Fatal("RenderInvoice returned nil error for line-item placeholder outside custom block")
-	}
-	want := "@@LINE_ITEM_NAME@@: only supported inside @@LINE_ITEMS_BEGIN@@ ... @@LINE_ITEMS_END@@"
-	if !strings.Contains(err.Error(), want) {
-		t.Fatalf("error %q does not contain %q", err.Error(), want)
+			templatePath := filepath.Join(t.TempDir(), "template.tex")
+			if err := os.WriteFile(templatePath, []byte(placeholder+"\n"), 0o644); err != nil {
+				t.Fatalf("WriteFile(templatePath) returned error: %v", err)
+			}
+
+			outputPath := filepath.Join(t.TempDir(), "invoice.tex")
+			err = h.RenderInvoice(templatePath, outputPath, ctx)
+			if err == nil {
+				t.Fatal("RenderInvoice returned nil error for line-item placeholder outside custom block")
+			}
+			want := placeholder + ": only supported inside @@LINE_ITEMS_BEGIN@@ ... @@LINE_ITEMS_END@@"
+			if !strings.Contains(err.Error(), want) {
+				t.Fatalf("error %q does not contain %q", err.Error(), want)
+			}
+		})
 	}
 }

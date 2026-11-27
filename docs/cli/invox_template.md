@@ -20,7 +20,8 @@ Structured placeholders:
   @@LINE_ITEMS_ROWS_WITH_VAT@@ requires a six-column table.
   @@LINE_ITEMS_BEGIN@@ ... @@LINE_ITEMS_END@@ repeats a custom snippet once per position.
   Inside that block, use @@LINE_ITEM_NAME@@, @@LINE_ITEM_DESCRIPTION@@, @@LINE_ITEM_UNIT_PRICE@@,
-  @@LINE_ITEM_QUANTITY@@, @@LINE_ITEM_VAT_RATE@@, @@LINE_ITEM_LINE_TOTAL@@, and @@LINE_ITEM_RULE@@.
+  @@LINE_ITEM_QUANTITY@@, @@LINE_ITEM_UNIT@@, @@LINE_ITEM_VAT_RATE@@, @@LINE_ITEM_LINE_TOTAL@@, and @@LINE_ITEM_RULE@@.
+  @@LINE_ITEMS_ROWS@@ and @@LINE_ITEMS_ROWS_WITH_VAT@@ append positions[].unit to the quantity when set.
   @@VAT_SUMMARY_ROWS@@ belongs inside a two-column totals table.
   Use @@VAT_LABEL@@ anywhere you want the same VAT label text in the template.
 
@@ -68,6 +69,7 @@ Available .tex placeholders:
     @@LINE_ITEM_DESCRIPTION@@        Line-item description; only inside the custom line-item block
     @@LINE_ITEM_UNIT_PRICE@@         Formatted unit price with 2 to 4 decimals, as many as it needs (rounded half up beyond 4); only inside the custom line-item block
     @@LINE_ITEM_QUANTITY@@           Formatted quantity; only inside the custom line-item block
+    @@LINE_ITEM_UNIT@@               positions[].unit, empty when unset; only inside the custom line-item block
     @@LINE_ITEM_VAT_RATE@@           Formatted effective VAT rate; only inside the custom line-item block
     @@LINE_ITEM_LINE_TOTAL@@         Formatted line total; only inside the custom line-item block
     @@LINE_ITEM_RULE@@               Line separator rule; only inside the custom line-item block

@@ -24,6 +24,7 @@ positions:
     description: Server {monthly}
     unit_price: 19.9999
     quantity: 1.5
+    unit: " h "
     vat_percent: 0
   - name: Licence
     description: Per seat

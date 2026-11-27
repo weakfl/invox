@@ -37,6 +37,7 @@ Position fields:
   positions[].description             Line-item description
   positions[].unit_price              Line-item net unit price; must be >= 0 on the final invoice
   positions[].quantity                Line-item quantity; must be > 0 on the final invoice
+  positions[].unit                    Optional quantity unit such as h or pcs; shown after the quantity
   positions[].vat_percent             Optional per-line VAT override
 
 Unsupported legacy keys:

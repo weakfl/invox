@@ -89,8 +89,8 @@ func TestLoadContextRejectsUnknownKeys(t *testing.T) {
 		{name: "issuer top level", file: "issuer", from: "payment:\n", to: "bank: x\npayment:\n", wantErr: `%s:12: unknown key "bank" in issuer`},
 		{name: "issuer payment", file: "issuer", from: "  bic: BKAUATWW\n", to: "  bic: BKAUATWW\n  swift: BKAUATWW\n", wantErr: `%s:16: unknown key "swift" in issuer.payment`},
 		{name: "invoice header", file: "invoice", from: "  period: Leistungszeitraum\n", to: "  period: Leistungszeitraum\n  currency: EUR\n", wantErr: `%s:7: unknown key "currency" in invoice`},
-		{name: "position", file: "invoice", from: "    quantity: 2\n", to: "    quantity: 2\n    unit: h\n", wantErr: `%s:14: unknown key "unit" in positions[1]`},
-		{name: "anchor holder", file: "invoice", from: "customer_id: CUST-001\n", to: "customer_id: CUST-001\nextra: &extra {unit: h}\n", wantErr: ""},
+		{name: "position", file: "invoice", from: "    quantity: 2\n", to: "    quantity: 2\n    discount: 5\n", wantErr: `%s:14: unknown key "discount" in positions[1]`},
+		{name: "anchor holder", file: "invoice", from: "customer_id: CUST-001\n", to: "customer_id: CUST-001\nextra: &extra {discount: 5}\n", wantErr: ""},
 		{name: "removed line_items", file: "invoice", from: "positions:\n", to: "line_items: []\npositions:\n", wantErr: "%s:9: line_items: unsupported key; use positions"},
 		{name: "removed period_label", file: "invoice", from: "  period: Leistungszeitraum\n", to: "  period: Leistungszeitraum\n  period_label: March\n", wantErr: "%s:7: invoice.period_label: unsupported key; use invoice.period"},
 		{name: "removed vat_rate_percent", file: "invoice", from: "  vat_percent: 20\n", to: "  vat_percent: 20\n  vat_rate_percent: 20\n", wantErr: "%s:8: invoice.vat_rate_percent: unsupported key; use invoice.vat_percent"},
@@ -118,11 +118,11 @@ func TestLoadContextRejectsUnknownKeys(t *testing.T) {
 
 func TestLoadContextRejectsAKeyMergedIntoAPosition(t *testing.T) {
 	customersPath, issuerPath, invoicePath, _, _, _ := writeContextFixtures(t)
-	replaceInFixture(t, invoicePath, "customer_id: CUST-001\n", "customer_id: CUST-001\nextra: &extra {unit: h}\n")
+	replaceInFixture(t, invoicePath, "customer_id: CUST-001\n", "customer_id: CUST-001\nextra: &extra {discount: 5}\n")
 	replaceInFixture(t, invoicePath, "  - name: Support\n", "  - <<: *extra\n    name: Support\n")
 
 	_, err := LoadContext(customersPath, issuerPath, invoicePath)
-	if want := invoicePath + `:2: unknown key "unit" in positions[2]`; err == nil || err.Error() != want {
+	if want := invoicePath + `:2: unknown key "discount" in positions[2]`; err == nil || err.Error() != want {
 		t.Fatalf("error = %v, want %q", err, want)
 	}
 }

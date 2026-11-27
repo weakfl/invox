@@ -15,6 +15,7 @@ const (
 	lineItemDescriptionPlaceholder = "@@LINE_ITEM_DESCRIPTION@@"
 	lineItemUnitPricePlaceholder   = "@@LINE_ITEM_UNIT_PRICE@@"
 	lineItemQuantityPlaceholder    = "@@LINE_ITEM_QUANTITY@@"
+	lineItemUnitPlaceholder        = "@@LINE_ITEM_UNIT@@"
 	lineItemVATRatePlaceholder     = "@@LINE_ITEM_VAT_RATE@@"
 	lineItemLineTotalPlaceholder   = "@@LINE_ITEM_LINE_TOTAL@@"
 	lineItemRulePlaceholder        = "@@LINE_ITEM_RULE@@"
@@ -58,6 +59,7 @@ func validateLineItemPlaceholdersOutsideBlocks(template string, validationErrors
 		lineItemDescriptionPlaceholder,
 		lineItemUnitPricePlaceholder,
 		lineItemQuantityPlaceholder,
+		lineItemUnitPlaceholder,
 		lineItemVATRatePlaceholder,
 		lineItemLineTotalPlaceholder,
 		lineItemRulePlaceholder,
@@ -196,6 +198,7 @@ func renderLineItemTemplate(body string, item Item, currency, rule string, templ
 		lineItemDescriptionPlaceholder, Escape(item.Description),
 		lineItemUnitPricePlaceholder, formatUnitPrice(item.UnitPrice, currency),
 		lineItemQuantityPlaceholder, Escape(money.FormatQuantity(item.Quantity)),
+		lineItemUnitPlaceholder, Escape(item.Unit),
 		lineItemVATRatePlaceholder, formatVATRate(item.VATRatePercent),
 		lineItemLineTotalPlaceholder, FormatCurrency(item.LineTotalCents, currency),
 		lineItemRulePlaceholder, rule,

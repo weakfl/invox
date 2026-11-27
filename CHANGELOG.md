@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `invox archive add INVOICE` archives an invoice, with every flag `invox archive INVOICE` took: `-i, --input`, `--yes`, `-n, --dry-run` and `--json`. A file named `list` or `edit` can now be archived. ([#106](https://github.com/0xboris/invox/pull/106))
 - `invox customer edit` opens `customers.yaml`, `invox config edit` opens `config.yaml` (as `invox config` does), and `invox new --defaults FILE` names the `invoice_defaults.yaml` file. ([#106](https://github.com/0xboris/invox/pull/106))
 - `increment`, `validate` and `render` take the invoice as an `INVOICE` argument, as `build`, `email` and `archive add` do. ([#106](https://github.com/0xboris/invox/pull/106))
+- `positions[].unit` sets an optional quantity unit such as `h` or `pcs`, so one invoice can mix hourly and per-piece positions. Custom line-item blocks show it with `@@LINE_ITEM_UNIT@@`, and `@@LINE_ITEMS_ROWS@@` and `@@LINE_ITEMS_ROWS_WITH_VAT@@` append it to the quantity. Positions without a unit render as before. ([#114](https://github.com/0xboris/invox/issues/114))
 
 ### Deprecated
 

@@ -18,6 +18,7 @@ type Item struct {
 	Description    string
 	UnitPrice      *big.Rat
 	Quantity       *big.Rat
+	Unit           string
 	VATRatePercent *big.Rat
 	LineTotalCents int64
 }
@@ -122,7 +123,7 @@ func lineItemRows(items []Item, currency string, includeVAT bool) string {
 			Escape(item.Name),
 			Escape(item.Description),
 			formatUnitPrice(item.UnitPrice, currency),
-			Escape(money.FormatQuantity(item.Quantity)),
+			Escape(quantityWithUnit(item.Quantity, item.Unit)),
 		}
 		if includeVAT {
 			parts = append(parts, formatVATRate(item.VATRatePercent))
@@ -132,6 +133,13 @@ func lineItemRows(items []Item, currency string, includeVAT bool) string {
 		rows = append(rows, "    "+lineItemRule(index, lastIndex))
 	}
 	return strings.Join(rows, "\n")
+}
+
+func quantityWithUnit(quantity *big.Rat, unit string) string {
+	if unit == "" {
+		return money.FormatQuantity(quantity)
+	}
+	return money.FormatQuantity(quantity) + " " + unit
 }
 
 func lineItemRule(index, lastIndex int) string {
