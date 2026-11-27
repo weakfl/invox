@@ -18,6 +18,7 @@ const (
 	lineItemVATRatePlaceholder     = "@@LINE_ITEM_VAT_RATE@@"
 	lineItemLineTotalPlaceholder   = "@@LINE_ITEM_LINE_TOTAL@@"
 	lineItemRulePlaceholder        = "@@LINE_ITEM_RULE@@"
+	lineItemIsLastPlaceholder      = "@@LINE_ITEM_IS_LAST@@"
 )
 
 var (
@@ -61,6 +62,7 @@ func validateLineItemPlaceholdersOutsideBlocks(template string, validationErrors
 		lineItemVATRatePlaceholder,
 		lineItemLineTotalPlaceholder,
 		lineItemRulePlaceholder,
+		lineItemIsLastPlaceholder,
 	} {
 		if strings.Contains(stripped, placeholder) {
 			*validationErrors = append(*validationErrors, fmt.Sprintf("%s: only supported inside %s ... %s", placeholder, lineItemsBeginPlaceholder, lineItemsEndPlaceholder))
@@ -185,12 +187,16 @@ func renderLineItemTemplateBlock(body string, items []Item, currency string, tem
 	var builder strings.Builder
 	lastIndex := len(items) - 1
 	for index, item := range items {
-		builder.WriteString(renderLineItemTemplate(body, item, currency, lineItemRule(index, lastIndex), templatePairs))
+		builder.WriteString(renderLineItemTemplate(body, item, currency, lineItemRule(index, lastIndex), index == lastIndex, templatePairs))
 	}
 	return builder.String()
 }
 
-func renderLineItemTemplate(body string, item Item, currency, rule string, templatePairs []string) string {
+func renderLineItemTemplate(body string, item Item, currency, rule string, isLast bool, templatePairs []string) string {
+	isLastValue := "0"
+	if isLast {
+		isLastValue = "1"
+	}
 	pairs := []string{
 		lineItemNamePlaceholder, Escape(item.Name),
 		lineItemDescriptionPlaceholder, Escape(item.Description),
@@ -199,6 +205,7 @@ func renderLineItemTemplate(body string, item Item, currency, rule string, templ
 		lineItemVATRatePlaceholder, formatVATRate(item.VATRatePercent),
 		lineItemLineTotalPlaceholder, FormatCurrency(item.LineTotalCents, currency),
 		lineItemRulePlaceholder, rule,
+		lineItemIsLastPlaceholder, isLastValue,
 	}
 	return strings.NewReplacer(append(pairs, templatePairs...)...).Replace(body)
 }

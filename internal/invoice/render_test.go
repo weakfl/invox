@@ -197,6 +197,41 @@ Support & 10,00 \euro & 10\% & 10,00 \euro\\
 	}
 }
 
+func TestRenderInvoiceMarksTheLastLineItem(t *testing.T) {
+	t.Parallel()
+
+	h := isolatedHost(t)
+	customersPath, issuerPath, invoicePath, _, _, _ := writeContextFixtures(t)
+	ctx, err := LoadContext(customersPath, issuerPath, invoicePath)
+	if err != nil {
+		t.Fatalf("LoadContext returned error: %v", err)
+	}
+
+	templatePath := filepath.Join(t.TempDir(), "template.tex")
+	if err := os.WriteFile(templatePath, []byte(strings.TrimSpace(`
+Rows:
+@@LINE_ITEMS_BEGIN@@
+@@LINE_ITEM_NAME@@ [@@LINE_ITEM_IS_LAST@@]\\
+@@LINE_ITEMS_END@@
+`)+"\n"), 0o644); err != nil {
+		t.Fatalf("WriteFile(templatePath) returned error: %v", err)
+	}
+
+	outputPath := filepath.Join(t.TempDir(), "invoice.tex")
+	if err := h.RenderInvoice(templatePath, outputPath, ctx); err != nil {
+		t.Fatalf("RenderInvoice returned error: %v", err)
+	}
+
+	rendered, err := os.ReadFile(outputPath)
+	if err != nil {
+		t.Fatalf("ReadFile(outputPath) returned error: %v", err)
+	}
+	want := "Rows:\nDevelopment [0]\\\\\nSupport [1]\\\\\n"
+	if !strings.Contains(string(rendered), want) {
+		t.Fatalf("rendered output %q does not contain %q", rendered, want)
+	}
+}
+
 func TestRenderInvoiceCustomLineItemBlockDoesNotLeaveBlankLineBeforeFollowingContent(t *testing.T) {
 	t.Parallel()
 
@@ -445,25 +480,31 @@ func TestRenderInvoiceRejectsUnmatchedLineItemBlockPlaceholders(t *testing.T) {
 func TestRenderInvoiceRejectsLineItemPlaceholdersOutsideCustomBlock(t *testing.T) {
 	t.Parallel()
 
-	h := isolatedHost(t)
-	customersPath, issuerPath, invoicePath, _, _, _ := writeContextFixtures(t)
-	ctx, err := LoadContext(customersPath, issuerPath, invoicePath)
-	if err != nil {
-		t.Fatalf("LoadContext returned error: %v", err)
-	}
+	for _, placeholder := range []string{"@@LINE_ITEM_NAME@@", "@@LINE_ITEM_IS_LAST@@"} {
+		t.Run(placeholder, func(t *testing.T) {
+			t.Parallel()
 
-	templatePath := filepath.Join(t.TempDir(), "template.tex")
-	if err := os.WriteFile(templatePath, []byte("@@LINE_ITEM_NAME@@\n"), 0o644); err != nil {
-		t.Fatalf("WriteFile(templatePath) returned error: %v", err)
-	}
+			h := isolatedHost(t)
+			customersPath, issuerPath, invoicePath, _, _, _ := writeContextFixtures(t)
+			ctx, err := LoadContext(customersPath, issuerPath, invoicePath)
+			if err != nil {
+				t.Fatalf("LoadContext returned error: %v", err)
+			}
 
-	outputPath := filepath.Join(t.TempDir(), "invoice.tex")
-	err = h.RenderInvoice(templatePath, outputPath, ctx)
-	if err == nil {
-		t.Fatal("RenderInvoice returned nil error for line-item placeholder outside custom block")
-	}
-	want := "@@LINE_ITEM_NAME@@: only supported inside @@LINE_ITEMS_BEGIN@@ ... @@LINE_ITEMS_END@@"
-	if !strings.Contains(err.Error(), want) {
-		t.Fatalf("error %q does not contain %q", err.Error(), want)
+			templatePath := filepath.Join(t.TempDir(), "template.tex")
+			if err := os.WriteFile(templatePath, []byte(placeholder+"\n"), 0o644); err != nil {
+				t.Fatalf("WriteFile(templatePath) returned error: %v", err)
+			}
+
+			outputPath := filepath.Join(t.TempDir(), "invoice.tex")
+			err = h.RenderInvoice(templatePath, outputPath, ctx)
+			if err == nil {
+				t.Fatal("RenderInvoice returned nil error for line-item placeholder outside custom block")
+			}
+			want := placeholder + ": only supported inside @@LINE_ITEMS_BEGIN@@ ... @@LINE_ITEMS_END@@"
+			if !strings.Contains(err.Error(), want) {
+				t.Fatalf("error %q does not contain %q", err.Error(), want)
+			}
+		})
 	}
 }

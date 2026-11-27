@@ -596,6 +596,7 @@ func TestTemplateHelpShowsTemplateSubcommands(t *testing.T) {
 		"@@LINE_ITEM_VAT_RATE@@",
 		"@@LINE_ITEM_LINE_TOTAL@@",
 		"@@LINE_ITEM_RULE@@",
+		"@@LINE_ITEM_IS_LAST@@",
 		"@@SUBTOTAL@@",
 		"@@VAT_SUMMARY_ROWS@@",
 		"@@TOTAL@@",

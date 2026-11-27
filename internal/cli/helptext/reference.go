@@ -84,6 +84,7 @@ var templatePlaceholderGroups = []struct {
 			{Token: "@@LINE_ITEM_VAT_RATE@@", Description: "Formatted effective VAT rate; only inside the custom line-item block"},
 			{Token: "@@LINE_ITEM_LINE_TOTAL@@", Description: "Formatted line total; only inside the custom line-item block"},
 			{Token: "@@LINE_ITEM_RULE@@", Description: "Line separator rule; only inside the custom line-item block"},
+			{Token: "@@LINE_ITEM_IS_LAST@@", Description: "1 for the last position, otherwise 0 (for \\ifnum); only inside the custom line-item block"},
 		},
 	},
 	{

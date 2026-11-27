@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `invox archive add INVOICE` archives an invoice, with every flag `invox archive INVOICE` took: `-i, --input`, `--yes`, `-n, --dry-run` and `--json`. A file named `list` or `edit` can now be archived. ([#106](https://github.com/0xboris/invox/pull/106))
 - `invox customer edit` opens `customers.yaml`, `invox config edit` opens `config.yaml` (as `invox config` does), and `invox new --defaults FILE` names the `invoice_defaults.yaml` file. ([#106](https://github.com/0xboris/invox/pull/106))
 - `increment`, `validate` and `render` take the invoice as an `INVOICE` argument, as `build`, `email` and `archive add` do. ([#106](https://github.com/0xboris/invox/pull/106))
+- `@@LINE_ITEM_IS_LAST@@` renders `1` for the last position and `0` otherwise, only inside a custom line-item block. Templates can use it with `\ifnum` to style the last row differently, or to allow a page break after every row but the last, so the last position stays on the same page as the totals. ([#115](https://github.com/0xboris/invox/issues/115))
 
 ### Deprecated
 
